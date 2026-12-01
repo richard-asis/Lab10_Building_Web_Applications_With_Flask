@@ -1,0 +1,53 @@
+{% extends 'base.html' %}
+
+{% block title %}Students{% endblock %}
+
+{% block content %}
+
+<h1>Student Management</h1>{% with messages = get_flashed_messages() %}
+{% for message in messages %}
+<p>{{ message }}</p>
+{% endfor %}
+{% endwith %}
+
+<p>Total Students: {{ students|length }}</p><h2>Student List</h2>{% if current_user.role == 'admin' %}
+
+<h3>Add Student</h3>
+
+<form method="POST" action="{{ url_for('add_student') }}">
+    <input type="text" name="name" placeholder="Full Name" required>
+    <input type="email" name="email" placeholder="Email" required>
+    <button type="submit">Add Student</button>
+</form>
+
+{% endif %}
+
+<table border="1">
+    <tr>
+        <th>Full Name</th>
+        <th>Email</th>    {% if current_user.role == 'admin' %}
+        <th>Action</th>
+    {% endif %}
+</tr>
+
+{% for student in students %}
+<tr>
+    <td>{{ student.full_name }}</td>
+    <td>{{ student.email }}</td>
+
+    {% if current_user.role == 'admin' %}
+    <td>
+        <form method="POST"
+              action="{{ url_for('delete_student', id=student.id) }}">
+            <button type="submit">Delete</button>
+        </form>
+    </td>
+    {% endif %}
+</tr>
+{% endfor %}
+
+</table><br><a href="{{ url_for('profile') }}">Manage Profile</a>
+<br>
+<a href="{{ url_for('logout') }}">Logout</a>
+
+{% endblock %}
